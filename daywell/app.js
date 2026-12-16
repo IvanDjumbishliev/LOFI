@@ -174,7 +174,7 @@ function modal(title,body) {
   $('#dialog-title').textContent = title;
   $('#dialog-body').innerHTML = body;
   if (!dialog.open) dialog.showModal();
-  else $('#close-dialog').focus();
+  else (dialog.querySelector('[autofocus]') || $('#close-dialog')).focus();
 }
 function dismiss() { if (dialog.open) dialog.close(); }
 dialog.addEventListener('close',cleanActivity);
