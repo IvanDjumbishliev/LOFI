@@ -51,6 +51,7 @@ h1 { font-size: clamp(42px,4vw,60px); line-height: 1.06; letter-spacing: -.055em
 .hero-button { background: #ffffff0b; color: #fff9ec; border: 1px solid #91aa96; border-radius: 999px; padding: 8px 13px; display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; margin-top: 3px; }
 .hero-button .icon { width: 14px; height: 14px; }
 .hero-button:hover { background: #ffffff20; }
+.hero-button:focus-visible { outline-color: #fff9e9; }
 .hero-art { position: relative; min-width: 0; }
 .hero-art img { width: 100%; height: 100%; position: absolute; inset: 0; object-fit: cover; object-position: 63% 55%; }
 .today-row { margin-top: 20px; display: grid; grid-template-columns: 1.42fr 1fr; gap: 20px; }
@@ -113,6 +114,7 @@ input[type=range] { width: 100%; accent-color: var(--green); margin: 10px 0; }
 .stat { display: grid; align-content: start; gap: 10px; background: #e8edde; padding: 20px; }
 .stat:nth-child(2) { background: #f5e4d7; }
 .stat:nth-child(3) { background: #ece5ef; }
+.stat .eyebrow { color: #48594e; }
 .stat strong { font-family: var(--serif); font-size: 41px; line-height: 1; font-weight: 400; }
 .stat small { color: #4a584f; }
 .table-wrap { overflow-x: auto; }
