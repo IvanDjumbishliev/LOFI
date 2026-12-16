@@ -244,6 +244,10 @@ function readRoute(focus=false) {
 }
 $('#nav').innerHTML = Object.entries(views).map(([k,v])=>`<a class="nav-link" href="#${k}">${icon(k)}<span>${v[0]}</span></a>`).join('');
 $('#data-menu').innerHTML = icon('data')+'<span>Data and privacy</span>';
+$('.skip').addEventListener('click',event=>{
+  event.preventDefault();
+  $('#main').focus();
+});
 window.addEventListener('hashchange',()=>readRoute(true));
 readRoute();
 function showGoal() {
