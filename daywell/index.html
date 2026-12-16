@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#f8f6f0">
+  <title>Today · Daywell</title>
+  <link rel="icon" href="assets/mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Daywell workspace">
+      <a class="brand" href="#today" aria-label="Daywell home"><img src="assets/mark.svg" alt="" width="42" height="42">Daywell</a>
+      <nav class="navigation" aria-label="Main navigation" id="nav"></nav>
+      <div class="sidebar-base">
+        <button id="data-menu" class="data-menu" type="button" aria-label="Data and privacy"></button>
+        <div class="save-state"><span id="state-dot" class="state-dot"></span><span id="storage-label"></span></div>
+      </div>
+    </aside>
+    <main id="main" tabindex="-1">
+      <header class="page-header">
+        <div><h1 id="page-title" tabindex="-1">Today</h1><p id="page-description"></p></div>
+        <div class="date-pill" id="date-label"></div>
+      </header>
+      <p class="storage-notice" id="storage-notice" role="status" hidden></p>
+      <div id="view"></div>
+    </main>
+  </div>
+  <dialog id="dialog" aria-labelledby="dialog-title">
+    <div class="dialog-inner"><div class="dialog-header"><h2 id="dialog-title"></h2><button class="icon-button" id="close-dialog" type="button" aria-label="Close dialog"></button></div><div id="dialog-body"></div></div>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <noscript>Enable JavaScript in your browser to use Daywell.</noscript>
+</body>
+</html>
