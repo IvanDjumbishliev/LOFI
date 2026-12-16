@@ -160,6 +160,7 @@ function editState(change) {
 
 const dialog = $('#dialog');
 let route = 'today', draftDate = dateKey(), toastTimer, stopActive = null, lastDay = dateKey();
+let refreshAfterClose = false;
 const todayPrompt = () => prompts[dayNumber(dateKey()) % prompts.length];
 function notify(message) {
   clearTimeout(toastTimer);
@@ -177,7 +178,11 @@ function modal(title,body) {
   else (dialog.querySelector('[autofocus]') || $('#close-dialog')).focus();
 }
 function dismiss() { if (dialog.open) dialog.close(); }
-dialog.addEventListener('close',cleanActivity);
+dialog.addEventListener('close',()=>{
+  if (dialog.open) return;
+  cleanActivity();
+  if (refreshAfterClose) render({preserveJournal:true});
+});
 $('#close-dialog').innerHTML = icon('close');
 $('#close-dialog').onclick = dismiss;
 dialog.addEventListener('click',e=> { if (e.target === dialog) { const r=dialog.getBoundingClientRect(); if(e.clientX<r.left || e.clientX>r.right || e.clientY<r.top || e.clientY>r.bottom) dismiss(); } });
@@ -232,10 +237,21 @@ function renderInsights() {
     ${history('Exercise details',practices.length ? [...practices].reverse().map(p=>`<article class="entry"><div class="entry-heading"><strong>${practiceNames[p.type]}</strong><small>${dateLabel(p.date,{month:'short',day:'numeric'})}</small></div>${p.answers.length ? `<details><summary>Read your responses</summary>${p.answers.map((a,i)=>`<p><b>${exercises[p.type].prompts[i]}</b><br>${escapeHTML(a)}</p>`).join('')}</details>` : ''}</article>`).join('') : empty('Completed breathing breaks, grounding sessions and guided thoughts will appear here.'))}</div>`;
 }
 const renderers = {today:renderToday,support:renderSupport,journal:renderJournal,insights:renderInsights};
-function render() {
+function render({preserveJournal=false}={}) {
   const prior = document.activeElement;
   const priorAction = $('#view').contains(prior) ? prior.dataset.action : null;
+  const journal = preserveJournal && $('#journal-words');
+  const journalDate = preserveJournal && $('#journal-date');
+  const keepDraft = journal && journal.dataset.edited === 'true';
+  refreshAfterClose = false;
   $('#view').innerHTML = renderers[route]();
+  if (keepDraft) {
+    $('#journal-date').value = journalDate.value;
+    $('#journal-words').value = journal.value;
+    $('#journal-words').dataset.edited = 'true';
+    $('#journal-words').setSelectionRange(journal.selectionStart,journal.selectionEnd,journal.selectionDirection);
+  }
+  if (journal && (prior === journal || prior === journalDate)) document.getElementById(prior.id).focus({preventScroll:true});
   $('#page-title').textContent = views[route][0];
   $('#page-description').textContent = views[route][1];
   $('#date-label').innerHTML = icon('calendar')+dateLabel(dateKey(),{weekday:'short',month:'short',day:'numeric'});
@@ -272,7 +288,7 @@ function showUrge() {
 }
 function recordPractice(type,answers=[]) {
   editState(s=>s.practices.push({type,date:dateKey(),answers}));
-  dismiss(); render(); notify('Exercise saved to Insights.');
+  dismiss(); render({preserveJournal:true}); notify('Exercise saved to Insights.');
 }
 function showBreath() {
   modal('Breathing break',`<p class="subtle">Follow the circle for one minute, at a pace that feels comfortable. You can pause or stop at any point.</p><div class="breath-area"><div id="breath-circle" class="breath-circle">${icon('wind')}</div><strong id="breath-phase" aria-live="polite">Ready when you are</strong><span id="breath-time">1:00 remaining</span></div><div class="actions"><button id="breath-toggle" class="button">Start breathing</button><button class="button secondary" data-action="dismiss">Stop</button></div>`);
@@ -437,17 +453,7 @@ setInterval(updateDay,60000);
 
 window.addEventListener('storage',event=>{
   if (event.storageArea !== local || (event.key !== key && event.key !== null) || storageMode !== 'local') return;
-  if (!event.newValue && !readStorage('localStorage').data) state = freshState();
-  else if (!refreshLocal()) return;
-  const journal = $('#journal-words');
-  const draft = journal?.value;
-  const writing = event.newValue && journal && (document.activeElement === journal || journal.dataset.edited === 'true');
-  if (!dialog.open) {
-    render();
-    if (writing) {
-      $('#journal-words').value = draft;
-      $('#journal-words').dataset.edited = 'true';
-      $('#journal-words').focus({preventScroll:true});
-    }
-  }
+  if (!refreshLocal()) return;
+  if (dialog.open) refreshAfterClose = true;
+  else render({preserveJournal:true});
 });
