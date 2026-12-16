@@ -304,9 +304,10 @@ const grounding = ['Look around for five things you can see.','Notice four thing
 function showGround() {
   let step=0;
   function stage() {
-    modal('Grounding',`<span class="eyebrow">Sense ${step+1} of 5</span><p class="exercise-step">${grounding[step]}</p><p class="subtle">Take your time. You can imagine something familiar or move on whenever you like.</p><div class="actions"><button id="ground-next" class="button">${step===4?'Finish exercise':'Next sense'}</button>${step>0 ? '<button id="ground-back" class="button secondary">Back</button>' : ''}<button class="text-btn" data-action="dismiss">Stop</button></div>`);
-    $('#ground-next').onclick=()=>{if(step===4) recordPractice('ground'); else {step++; stage(); $('#ground-next').focus();}};
-    if ($('#ground-back')) $('#ground-back').onclick=()=>{step--; stage(); $('#ground-next').focus();};
+    modal('Grounding',`<span id="ground-count" class="eyebrow">Sense ${step+1} of 5</span><h3 id="ground-prompt" class="exercise-step" tabindex="-1" aria-labelledby="ground-count ground-prompt">${grounding[step]}</h3><p class="subtle">Take your time. You can imagine something familiar or move on whenever you like.</p><div class="actions"><button id="ground-next" class="button">${step===4?'Finish exercise':'Next sense'}</button>${step>0 ? '<button id="ground-back" class="button secondary">Back</button>' : ''}<button class="text-btn" data-action="dismiss">Stop</button></div>`);
+    $('#ground-prompt').focus();
+    $('#ground-next').onclick=()=>{if(step===4) recordPractice('ground'); else {step++; stage();}};
+    if ($('#ground-back')) $('#ground-back').onclick=()=>{step--; stage();};
   }
   stage();
 }
