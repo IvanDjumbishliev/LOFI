@@ -104,7 +104,13 @@ function useStore(store,raw) {
 function clearStore(store) {
   try { store.removeItem(key); return store.getItem(key) === null; } catch { return false; }
 }
+function canWrite(store) {
+  const probe = key + '.probe.' + Math.random().toString(36).slice(2);
+  try { store.setItem(probe,'1'); store.removeItem(probe); return true; }
+  catch { return false; }
+}
 let local, session;
+let localEraseFailed = false, sessionEraseFailed = false;
 function loadState() {
   const l = readStorage('localStorage'), s = readStorage('sessionStorage');
   local = l.store; session = s.store;
@@ -116,17 +122,25 @@ function loadState() {
 function persist(change=true) {
   if (change) state.updated = Date.now();
   const raw = JSON.stringify(state);
-  if (!damaged && useStore(local,raw)) {
+  if (!damaged && !localEraseFailed && useStore(local,raw)) {
     storageMode = 'local';
-    clearStore(session);
-  } else if (useStore(session,raw)) storageMode = 'session';
+    if (!sessionEraseFailed) clearStore(session);
+  } else if (!sessionEraseFailed && useStore(session,raw)) storageMode = 'session';
   else storageMode = 'memory';
+  updateStorageStatus();
+}
+function updateStorageStatus() {
   const notice = $('#storage-notice');
   $('#storage-label').textContent = storageMode === 'local' ? 'Saved on this device' : storageMode === 'session' ? 'Saved in this tab' : 'This visit only';
   $('#state-dot').classList.toggle('limited',storageMode !== 'local');
-  notice.hidden = storageMode === 'local';
-  notice.textContent = (damaged ? 'An unreadable saved copy is being preserved. ' : '') +
-    (storageMode === 'session' ? 'Changes last for this tab session. Export a backup from Data and privacy to keep them.' : 'Device storage is unavailable. Export a backup from Data and privacy before leaving.');
+  const messages = [];
+  if (localEraseFailed) messages.push('Device storage could not be cleared or verified.');
+  if (sessionEraseFailed) messages.push('Tab storage could not be cleared or verified.');
+  if (damaged) messages.push('An unreadable saved copy is being preserved.');
+  if (storageMode === 'session') messages.push('Changes last for this tab session. Export a backup from Data and privacy to keep them.');
+  if (storageMode === 'memory') messages.push('Changes last for this visit. Export a backup from Data and privacy before leaving.');
+  notice.hidden = !messages.length;
+  notice.textContent = messages.join(' ');
 }
 loadState();
 
@@ -348,9 +362,17 @@ async function importFile(file) {
 function confirmErase() {
   modal('Delete all Daywell data?',`<p class="subtle">This erases your goal, mood check-ins, urge logs, reflections and exercises from this browser. Only a backup can restore them.</p><div class="actions"><button class="button secondary" data-action="data" autofocus>Keep my data</button><button class="button danger" id="confirm-erase">Delete everything</button></div>`);
   $('#confirm-erase').onclick=()=>{
-    const failed = [local,session].filter(Boolean).map(s=>clearStore(s)).some(ok=>!ok);
-    state=freshState(); damaged=false; draftDate=dateKey(); dismiss(); render();
-    notify(failed ? 'This visit was reset. Browser storage could not be fully cleared.' : 'Your Daywell data was deleted.');
+    const device = readStorage('localStorage'), tab = readStorage('sessionStorage');
+    local = device.store; session = tab.store;
+    localEraseFailed = !clearStore(local);
+    sessionEraseFailed = !clearStore(session);
+    damaged = localEraseFailed && (device.damaged || damaged);
+    state = freshState(); draftDate = dateKey();
+    storageMode = !localEraseFailed && canWrite(local) ? 'local'
+      : !sessionEraseFailed && canWrite(session) ? 'session' : 'memory';
+    updateStorageStatus();
+    dismiss(); render();
+    notify(localEraseFailed || sessionEraseFailed ? 'This visit was reset. Browser storage could not be fully cleared or verified.' : 'Your Daywell data was deleted.');
   };
 }
 $('#data-menu').onclick=showData;
